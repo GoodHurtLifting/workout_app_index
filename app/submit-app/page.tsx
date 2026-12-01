@@ -7,7 +7,7 @@ import { PublicInformationLayout } from "@/components/public-information-layout"
 export const metadata: Metadata = {
   title: "Submit a Fitness App | Workout App Index",
   description:
-    "Get a factual app listing for $20, or request human testing, a promotional review or a competitive comparison.",
+    "Submit your fitness app for free to the normal research queue, or choose optional $20 expedited factual assessment and larger research services.",
   alternates: { canonical: "/submit-app" },
 };
 
@@ -19,7 +19,7 @@ export default function SubmitAppPage() {
     <PublicInformationLayout
       eyebrow="FOR APP DEVELOPERS"
       title="Submit your app"
-      introduction="Help the right users discover your app, improve the experience, or understand how it compares. Tell us about your product, then choose the support you need."
+      introduction="Submitting your app is free. Tell us about your product, then submit to the normal research queue or choose optional expedited assessment and research services."
     >
       <section>
         <h2>Requirements before we can consider it</h2>
@@ -50,10 +50,13 @@ export default function SubmitAppPage() {
           </li>
         </ol>
         <p>
-          A factual listing costs $20 and includes expedited assessment,
-          source checks and profile preparation for eligible apps. We assess
-          complete, accessible submissions within five business days. If an app
-          is ineligible or we cannot deliver, we refund the listing fee in full.
+          Free submissions enter the normal research queue and are considered as capacity allows.
+          They carry no promise of hands-on testing, publication or a response by a specific date.
+          After saving your details, choose Submit for free to complete your request.
+          Optional expedited factual assessment and profile preparation costs $20.
+          Assessment is within five business days once payment, complete information and required access are in place.
+          If an app is ineligible or WAI cannot deliver, we refund the fee in full.
+          Publication requires source checks and owner approval. Payment has no bearing on findings or finder placement.
           Additional testing, promotional writing and comparison services are
           available by agreement. <Link href="/terms">Read the terms</Link>.
           <Link href="/corrections"> Factual corrections remain free</Link>.

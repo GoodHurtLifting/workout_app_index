@@ -10,6 +10,7 @@ WAI helps people choose workout apps through sourced factual profiles, an accoun
 | [Site operations](docs/SITE_OPERATIONS.md) | Public routes, questionnaire, saved data, admin and reporting |
 | [Catalog workflow](docs/CATALOG_WORKFLOW.md) | Research cohorts, missing fields, local proposals, owner approval and publication |
 | [Editorial workflow](docs/EDITORIAL_WORKFLOW.md) | Dictated observations, approved editorial pages and developer message templates |
+| [Free submission review](docs/FREE_SUBMISSION_REVIEW.md) | Manual preview commands, free/paid/service checks and December 4 funnel comparison |
 | [Deployment and payments](docs/DEPLOYMENT.md) | Existing Firebase setup, Stripe, notifications, local checks and release boundaries |
 | [Commercial scope template](docs/COMMERCIAL_SCOPE_TEMPLATE.md) | Reusable larger-service agreement; completed client versions stay private |
 | [Measurement specification](docs/MEASUREMENT_SPEC.md) | Catalog and developer event contracts and privacy boundaries |

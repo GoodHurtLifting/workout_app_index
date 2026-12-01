@@ -80,6 +80,7 @@ export type EditorialRequest = z.infer<typeof requestSchema> & {
   testData?: boolean;
   commercialRevision?: number;
   pageOneCompletedAt?: number;
+  freeSubmittedAt?: number;
   initiallyRequestedProducts?: DeveloperProduct[];
   serviceInquiryAt?: number;
   checkoutStartedAt?: number;

@@ -21,12 +21,19 @@ test("HTTP request validation, safe resume and service save preserve a single ed
  assert.equal((await post("/api/developer-submission",{...details,helpWanted:"Check the onboarding"})).status,201);
  for(const products of [[],["focused_test","competitive_audit"],["listing"],["focused_test","focused_test"],["unknown"]]) assert.equal((await post("/api/developer-submission",{action:"inquiry",products})).status,400);
  assert.equal((await db.collection("editorialRequests").doc(id).get()).data().serviceInquiryAt,undefined);
+ assert.equal((await post("/api/developer-submission",{action:"submit_free"},{Cookie:""})).status,401);
+ const free=await post("/api/developer-submission",{action:"submit_free"});assert.equal(free.status,201);
+ const completed=await free.json();assert.equal(completed.id,id);assert.ok(completed.freeSubmittedAt);
+ assert.equal((await (await post("/api/developer-submission",{action:"submit_free"})).json()).freeSubmittedAt,completed.freeSubmittedAt);
+ const freeRecord=(await db.collection("editorialRequests").doc(id).get()).data();assert.equal(freeRecord.listingPaymentStatus,"unpaid");assert.equal(freeRecord.status,record.status);assert.equal(freeRecord.inboxState,undefined);assert.equal(freeRecord.listingPurchasedAt,undefined);
+ assert.equal((await db.collection("listingOrders").doc(`${id}-listing`).get()).exists,false);
+ const resumed=await (await fetch(base+"/api/developer-submission",{headers:{Cookie:cookie}})).json();assert.equal(resumed.freeSubmittedAt,completed.freeSubmittedAt);
  const first=await post("/api/developer-submission",{action:"inquiry",products:["focused_test"]});assert.equal(first.status,201);
  const inquiryAt=(await db.collection("editorialRequests").doc(id).get()).data().serviceInquiryAt;
  // Existing multi-product history remains intact after the public single-choice change.
  await db.collection("editorialRequests").doc(id).update({initiallyRequestedProducts:["focused_test","competitive_audit"]});
  await post("/api/developer-submission",{action:"inquiry",products:["focused_test"]});
- record=(await db.collection("editorialRequests").doc(id).get()).data();assert.equal(record.serviceInquiryAt,inquiryAt);assert.deepEqual(record.initiallyRequestedProducts,["focused_test","competitive_audit"]);assert.equal(record.helpWanted,"Check the onboarding");assert.equal(record.engagement,undefined);assert.equal(record.selectedProduct,"focused_test");
+ record=(await db.collection("editorialRequests").doc(id).get()).data();assert.equal(record.serviceInquiryAt,inquiryAt);assert.deepEqual(record.initiallyRequestedProducts,["focused_test","competitive_audit"]);assert.equal(record.helpWanted,"Check the onboarding");assert.equal(record.engagement,undefined);assert.equal(record.selectedProduct,"focused_test");assert.equal(record.freeSubmittedAt,completed.freeSubmittedAt);
  const restoredChoice=await fetch(base+"/api/developer-submission",{headers:{Cookie:cookie}});assert.equal((await restoredChoice.json()).selectedProduct,"focused_test");
  if(checkoutEnabled) assert.equal((await post("/api/listing-checkout",{acceptTerms:false})).status,400);
  else assert.equal((await post("/api/listing-checkout",{acceptTerms:true,amount:1})).status,503);

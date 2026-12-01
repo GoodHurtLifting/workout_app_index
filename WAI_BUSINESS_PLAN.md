@@ -1,6 +1,6 @@
 # Workout App Index business plan
 
-Updated November 24, 2026. This is the current operating plan for the existing WAI website. It replaces the November 4 plan's obsolete scoring, free developer submission, fixed public service-package and speculative subscription language. Historical agreements and evidence remain historical records; do not silently reinterpret them.
+Updated December 1, 2026. This is the current operating plan for the existing WAI website. It replaces the November 4 plan's obsolete scoring and fixed public service-package and speculative subscription language. Historical agreements and evidence remain historical records; do not silently reinterpret them.
 
 **Financial objective:** Build toward at least $20,000 in annual external WAI revenue, with a repeatable $1,667 monthly run rate. These are targets, not verified receipts. Owner-funded and sandbox transactions do not count as external revenue; track The Lift League, Caliper Cal and other Turf King revenue separately.
 
@@ -32,12 +32,12 @@ Local proposals, saved private records, review decisions and public snapshots ar
 
 | Product | What is purchased | Commercial terms |
 | --- | --- | --- |
-| Get listed | Expedited factual assessment and profile preparation, subject to eligibility, source checks and owner publication approval | $20 USD; assessment within five business days after payment, complete information and required access; full refund if ineligible or WAI cannot deliver |
+| Optional expedited assessment | Expedited factual assessment and profile preparation, subject to eligibility, source checks and owner publication approval | $20 USD; assessment within five business days after payment, complete information and required access; full refund if ineligible or WAI cannot deliver |
 | Human testing and follow-up | Agreed user journeys, private findings, reproducible issues and a bounded follow-up | Individually scoped and quoted |
 | Experience review and promotional write-up | Fuller product use, private recommendations and agreed disclosed commissioned writing | Individually scoped and quoted |
 | Product use and competitive comparison | Use over an agreed duration, comparison with named relevant leaders, private findings and a written comparison | Individually scoped and quoted; no implied demo video |
 
-The developer first saves app details, then selects one product. Listing payment uses embedded Stripe Checkout; higher services save an inquiry on the same request. Returning, retrying or changing the choice should not require re-entering contact details. Previously requested products remain in history, and an owner-agreed scope may combine products even though each new customer selection is singular.
+Submitting an app is free. The developer first saves app details, then chooses **Submit for free**, optional **Expedite assessment — $20**, or a larger-service inquiry. Free submissions enter the normal research queue and are considered as capacity allows, without a promise of hands-on testing, publication or a response by a specific date. A saved request alone is not a completed free submission; the explicit free action records `freeSubmittedAt` on the same request. Listing payment uses embedded Stripe Checkout; higher services save an inquiry on the same request. Returning, retrying or changing the choice should not require re-entering contact details. Previously requested products remain in history, and an owner-agreed scope may combine products even though each new customer selection is singular.
 
 The $20 fee buys earlier defined work, not a favorable recommendation, finder position, traffic or revenue. Missing information or access pauses the delivery clock. Record the reason and communicate any revised schedule. If the app is ineligible or WAI cannot deliver, refund in full. Payment alone never publishes a listing.
 
@@ -63,9 +63,9 @@ Historical private scores and review rounds remain for provenance and compatibil
 
 Grow useful catalog coverage and consumer-led comparisons/pricing/alternatives content from real questions and verified demand. Reuse evidence across formats without widening the tested scope. Selected writing, podcast or video work is an editorial opportunity, not a promise that a general article/video publishing system is already built.
 
-Measure meaningful catalog searches, result selections, profile views, outbound actions and finder completions with consent. Measure saved developer requests, product choices, service inquiries and confirmed payments separately. The private operational report uses saved requests and reconciled provider payments; consented GA events are supporting funnel evidence, not accounting totals. Seven-day conversion cohorts are separate from the five-business-day delivery promise. Refunds reduce net receipts but do not erase a historical conversion. Gross/refund/net amounts exclude provider fees and are not profit.
+Measure meaningful catalog searches, result selections, profile views, outbound actions and finder completions with consent. Measure submission-page views, saved developer requests, explicit free completions, product choices, service inquiries and confirmed payments separately. For the December 4 checkpoint, use the procedure in `docs/FREE_SUBMISSION_REVIEW.md`: all-traffic operational totals remain separate from source-comparable consented GA figures, and seven-day outcomes for new requests will still be immature. The private operational report uses saved requests and reconciled provider payments; consented GA events are supporting funnel evidence, not accounting totals. Seven-day conversion cohorts are separate from the five-business-day delivery promise. Refunds reduce net receipts but do not erase a historical conversion. Gross/refund/net amounts exclude provider fees and are not profit.
 
-Protect contact details, free text, answers and credentials. The only approved new analytics identifier is the opaque request reference on the six developer-funnel events documented in the [measurement specification](docs/MEASUREMENT_SPEC.md). Do not infer export arrival, revenue, unique people or live delivery from configured dashboards.
+Protect contact details, free text, answers and credentials. The only approved new analytics identifier is the opaque request reference on the seven developer-funnel events documented in the [measurement specification](docs/MEASUREMENT_SPEC.md). Do not infer export arrival, revenue, unique people or live delivery from configured dashboards.
 
 ## Operating priorities
 

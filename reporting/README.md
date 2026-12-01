@@ -58,3 +58,7 @@ Official references: [Search Console export schema](https://support.google.com/w
 ## Developer commerce extension, November 13, 2026
 
 `ga4_developer_cohorts.sql` adds seven-day consented request cohorts using the expressly approved opaque submission parameter. It returns dates and aggregate outcomes only. Parameters and bounds are documented in the file. Keep the existing portfolio/app reporting unchanged. No views or dashboard sources have been created or replaced. The authenticated admin report is authoritative for saved requests and reconciled payments; Firestore is not automatically available in BigQuery. Production bq metadata access was attempted again on November 13 and stopped because credentials require reauthentication. No production export arrival, new events, invoice totals or email delivery have been verified in this implementation run.
+
+## December 4 free-submission checkpoint
+
+Use the saved-request report for all-traffic saved requests, explicit free completions, paid orders and refunds. Use `ga4_submission_funnel.sql` for a separately labeled, consented pageview/request funnel split by the same first-user source/medium and actual release cutoff. `ga4_developer_cohorts.sql` includes free-only and overlapping free completions without reclassifying historical saved requests. Follow [the review procedure](../docs/FREE_SUBMISSION_REVIEW.md) for windows, maturity and exclusions. Queries are prepared only; verify export/stream fields, dry-run and set a bytes cap before execution.

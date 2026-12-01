@@ -9,7 +9,7 @@ export async function getDeveloperReport(start:string,end:string,includeTest=fal
  if(to<=from || to-from>90*86400000) throw new RangeError("Choose one to 90 days.");
  const db=getAdminFirestore();
  const rows=await db.collection("editorialRequests").where("pageOneCompletedAt",">=",from).where("pageOneCompletedAt","<",to)
-  .limit(10001).select("pageOneCompletedAt","serviceInquiryAt","checkoutStartedAt","listingPurchasedAt","engagement","testData").get();
+  .limit(10001).select("pageOneCompletedAt","freeSubmittedAt","serviceInquiryAt","checkoutStartedAt","listingPurchasedAt","engagement","testData").get();
  if(rows.size>10000) throw new RangeError("Too many requests. Choose a smaller date range.");
  const refs=rows.docs.map(row=>db.collection("listingOrders").doc(`${row.id}-listing`));
  const orders:DocumentSnapshot[]=[];

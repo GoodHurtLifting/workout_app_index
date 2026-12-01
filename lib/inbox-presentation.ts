@@ -90,5 +90,5 @@ export function readableHistory(r: EditorialRequest): HistoryItem[] {
 
 export function requestedWorkLabel(r: EditorialRequest): string {
   const e = engagementFor(r);
-  return [...new Set([...e.agreedProducts, ...e.purchasedProducts])].map(p => commercialProducts[p]).join(", ") || workLabels[e.workStatus];
+  return [...new Set([...e.agreedProducts, ...e.purchasedProducts])].map(p => commercialProducts[p]).join(", ") || (r.freeSubmittedAt ? "Free submission received" : r.submissionVersion && !r.serviceInquiryAt && !r.listingPurchasedAt ? "Details saved · no completed choice" : workLabels[e.workStatus]);
 }

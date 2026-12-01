@@ -1,6 +1,6 @@
 # How the current WAI site works
 
-Current November 25, 2026. Describes implemented behavior in this release, not proof that a rollout or provider delivery has completed. Strategy is in the [business plan](../WAI_BUSINESS_PLAN.md); owner procedures are in [Catalog workflow](CATALOG_WORKFLOW.md).
+Current December 1, 2026. Describes implemented behavior in this release, not proof that a rollout or provider delivery has completed. Strategy is in the [business plan](../WAI_BUSINESS_PLAN.md); owner procedures are in [Catalog workflow](CATALOG_WORKFLOW.md).
 
 ## Public experience
 
@@ -12,7 +12,7 @@ Current November 25, 2026. Describes implemented behavior in this release, not p
 | `/about` | Ryan Lovelace’s bio and portrait |
 | `/find` | Nine-question preference finder; restored browser-local answers/results do not create a new completion |
 | `/how-we-score`, `/editorial-standards` | Current fit methodology and evidence/independence standards; the historic scoring route name is retained |
-| `/submit-app` | Save app details, choose one product, pay for listing or save a scoped-service inquiry |
+| `/submit-app` | Save app details once, then submit for free, optionally pay for expedited assessment or save a scoped-service inquiry |
 | `/services` | Explain service outcomes and boundaries, then route into the unified submission flow |
 | `/partnerships`, `/sponsored/[slug]` | Partnership inquiry, published disclosed placements and sponsored articles |
 | `/corrections`, `/terms`, `/privacy` | Free sourced corrections, current commercial terms and data practices |
@@ -33,7 +33,7 @@ The Next.js App Router site uses React, server route handlers/actions and Fireba
 
 `/admin` separates catalog and editorial/commercial inbox work. Catalog labels show Public/Not public, review progress, missing content, pending edits and linked purchased services horizontally. Review complete can coexist with unresolved fields. Inbox evaluations are requests/history, not a count of public apps. The inbox separates Submission and claims, Eligibility, Work and payments, and Research notes. Eligibility is Pending / Eligible / Ineligible, with unknown/pass/fail findings available immediately; notes are optional. It requires neither a purchase nor a service agreement. Legacy unchecked boxes remain unknown, and old review labels never establish hands-on testing. Earlier decisions, rounds and private-work stages remain in secondary history; their old button chain and manual seen controls are retired.
 
-Create a catalog draft or link an existing entry explicitly. Both catalog link fields are synchronized, with replaced links kept in private history. These actions do not start testing, finish work or publish. Paid listings and historical free submissions use the same normal factual catalog preparation/publication gates. Larger inquiries stay distinct from purchases.
+Create a catalog draft or link an existing entry explicitly. Both catalog link fields are synchronized, with replaced links kept in private history. These actions do not start testing, finish work or publish. Paid expedited assessments, current free submissions and historical free submissions use the same normal factual catalog preparation/publication gates. Larger inquiries stay distinct from purchases.
 
 The inbox opens as compact, expandable rows with app/contact identity and separate completion, eligibility, catalog and work labels. Search by app/contact/email/catalog ID scans matching requests across older pages; Open, Completed and All requests are distinct from the recoverable deleted view. Filters persist during pagination. Reviewed public listings and ineligible free/refunded requests appear in Completed without changing their stored workflow. Explicit completion/reopening uses its own revision-checked inbox state. Unfinished service work, unresolved older service discussions, balances, invoices, refunds and unfulfilled purchased listings keep requests Open. Completion does not publish, change catalog review, send messages, alter payments or delete records.
 
@@ -49,13 +49,15 @@ Delete submission removes the request from the active inbox while retaining its 
 
 ## Developer request and payment flow
 
-Saving app details creates a request in `editorialRequests` before product choice. The offers page uses one radio choice and one appropriate primary action. Service inquiry validation rejects empty, multiple, duplicate or unknown choices. Original request history and owner-agreed multi-product scopes are preserved. Contact details are not collected again for the inquiry.
+Saving app details creates a request in `editorialRequests` before product choice. The offers page defaults to the free queue and has a clear Submit for free action and optional expedited assessment/service choices. Free completion uses an authorized same-origin transaction to append `freeSubmittedAt` once; reload/retry resumes the same request. It does not mark admin work complete, publish, change paid selections or rewrite payment/refund history. The confirmation states queue and timing limits. Service inquiry validation rejects empty, multiple, duplicate or unknown choices. Original request history and owner-agreed multi-product scopes are preserved. Contact details are not collected again for the inquiry.
 
 An httpOnly SameSite capability cookie allows access to the saved request without an account; only its hash is persisted and server access expires after 30 days. Browser drafts retain navigation/choice state. “Start a different submission” clears browser access/draft rather than deleting the prior saved request. Keep secrets and access tokens out of URLs, analytics and client-visible admin data.
 
 Listing price is server-defined at $20 USD, quantity one. Embedded Stripe Checkout creates/resumes an idempotent attempt. Return URLs and UI success alone never mean paid: server reconciliation and signed webhooks retrieve canonical Stripe state. Pending/failed/expired/cancelled, retry, late/duplicate events and refunds remain separate states. Only succeeded refunds count as refunded money; pending/failed refunds remain flagged. Admin can reconcile or issue the listing refund with provider idempotency.
 
 `listingOrders`, `stripeEvents` and `invoiceLinks` support payment/order history. Larger services use signed scopes and manually created Stripe Dashboard deposit/balance invoices, verified in admin for request/customer, USD amount and mode. Payment status, requested/agreed/purchased products and work status are distinct. Starting/completing work requires signed scope and verified deposit. Linking a paid engagement to a catalog record does not publish it.
+
+Free completion is shown separately in inbox intake labels and the operational report. Saved requests with no completed choice are not presumed abandoned. No historical free-completion timestamp is backfilled. See [free submission review and December 4 comparison](FREE_SUBMISSION_REVIEW.md).
 
 ## Notifications and partnerships
 
