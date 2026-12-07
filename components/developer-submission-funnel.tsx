@@ -280,10 +280,10 @@ export function DeveloperSubmissionFunnel() {
         <label>Platforms and countries<input required maxLength={300} value={details.availability} onChange={e => update("availability", e.target.value)} /></label>
         <label>Price, trial and free tier<input required maxLength={300} value={details.pricing} onChange={e => update("pricing", e.target.value)} /></label>
       </div>
-      <label>How does your app work? Include programs, logging, progression and AI use.<textarea required minLength={40} maxLength={4000} rows={6} value={details.details} onChange={e => update("details", e.target.value)} /></label>
-      <label>Where would you like help with your product? Optional for listing-only requests.<textarea maxLength={1500} rows={3} value={details.helpWanted} onChange={e => update("helpWanted", e.target.value)} /></label>
+      <label>Brief description (Include basic functionality and anything unique)<textarea required minLength={40} maxLength={4000} rows={6} value={details.details} onChange={e => update("details", e.target.value)} /></label>
       <label>Which apps inspired yours, or compete with it?<textarea maxLength={1000} rows={2} value={details.competitors} onChange={e => update("competitors", e.target.value)} /></label>
       <label>What did you want to improve or do differently?<textarea maxLength={1500} rows={3} value={details.differentiation} onChange={e => update("differentiation", e.target.value)} /></label>
+      <label>Where would you like help?<textarea maxLength={1500} rows={3} value={details.helpWanted} onChange={e => update("helpWanted", e.target.value)} /></label>
       <p>We keep your request private and use it to assess your app and respond. Please keep passwords and private health information out of your answers. <Link href="/privacy">Privacy</Link></p>
       <button type="submit" disabled={busy}>{busy ? "Saving..." : "Next"}</button>
     </form> : showingFreeConfirmation ? <div className="developer-success" role="status">

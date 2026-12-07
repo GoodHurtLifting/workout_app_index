@@ -1,4 +1,4 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { developerDetailsSchema, developerServiceSelectionSchema } from "@/lib/developer-offers";
 import { authorizedDeveloper, developerCookie, newDeveloperAccess, requireSameOrigin } from "@/lib/developer-session";
@@ -18,9 +18,9 @@ export async function GET() {
   }, { headers: { "Cache-Control": "no-store" } });
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(request: Request) {
   try {
-    requireSameOrigin(request);
+    const origin = requireSameOrigin(request);
     const raw = await request.text();
     if (raw.length > 14000) return NextResponse.json({ message: "Please shorten your answers." }, { status: 413 });
     const input = JSON.parse(raw);
@@ -71,7 +71,7 @@ export async function POST(request: NextRequest) {
     }
     const response = NextResponse.json({ ok: true, id, checkoutAvailable: listingCheckoutAvailable(), testMode: !stripeModeIsLive() }, { status: 201 });
     if (!existing) response.cookies.set(developerCookie, `${id}.${access.secret}`, {
-      httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/", maxAge: 60 * 60 * 24 * 30,
+      httpOnly: true, sameSite: "lax", secure: origin.protocol === "https:", path: "/", maxAge: 60 * 60 * 24 * 30,
     });
     return response;
   } catch (error) {
@@ -85,9 +85,13 @@ export async function POST(request: NextRequest) {
   }
 }
 
-export async function DELETE(request: NextRequest) {
-  try { requireSameOrigin(request); } catch { return NextResponse.json({ ok: false }, { status: 403 }); }
-  const response = NextResponse.json({ ok: true });
-  response.cookies.set(developerCookie, "", { httpOnly: true, sameSite: "lax", secure: request.nextUrl.protocol === "https:", path: "/", maxAge: 0 });
-  return response;
+export async function DELETE(request: Request) {
+  try {
+    const origin = requireSameOrigin(request);
+    const response = NextResponse.json({ ok: true });
+    response.cookies.set(developerCookie, "", { httpOnly: true, sameSite: "lax", secure: origin.protocol === "https:", path: "/", maxAge: 0 });
+    return response;
+  } catch {
+    return NextResponse.json({ ok: false }, { status: 403 });
+  }
 }

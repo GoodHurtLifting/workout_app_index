@@ -22,5 +22,13 @@ export async function authorizedDeveloper() {
 }
 export function requireSameOrigin(request: Request) {
   const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) throw new Error("Invalid request origin");
+  if (origin && origin !== "null") {
+    const requestUrl = new URL(request.url);
+    if (origin === requestUrl.origin) return requestUrl;
+
+    // Firebase App Hosting can pass an internal URL to Next.js for requests to the public site.
+    const siteUrl = URL.parse(process.env.WAI_SITE_URL ?? "");
+    if (siteUrl && ["https:", "http:"].includes(siteUrl.protocol) && origin === siteUrl.origin) return siteUrl;
+  }
+  throw new Error("Invalid request origin");
 }
