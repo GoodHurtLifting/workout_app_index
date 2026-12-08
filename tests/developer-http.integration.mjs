@@ -21,13 +21,15 @@ test("HTTP request validation, safe resume and service save preserve a single ed
  assert.equal((await post("/api/developer-submission",{...details,helpWanted:"Check the onboarding"})).status,201);
  for(const products of [[],["focused_test","competitive_audit"],["listing"],["focused_test","focused_test"],["unknown"]]) assert.equal((await post("/api/developer-submission",{action:"inquiry",products})).status,400);
  assert.equal((await db.collection("editorialRequests").doc(id).get()).data().serviceInquiryAt,undefined);
- assert.equal((await post("/api/developer-submission",{action:"submit_free"},{Cookie:""})).status,401);
- const free=await post("/api/developer-submission",{action:"submit_free"});assert.equal(free.status,201);
- const completed=await free.json();assert.equal(completed.id,id);assert.ok(completed.freeSubmittedAt);
- assert.equal((await (await post("/api/developer-submission",{action:"submit_free"})).json()).freeSubmittedAt,completed.freeSubmittedAt);
- const freeRecord=(await db.collection("editorialRequests").doc(id).get()).data();assert.equal(freeRecord.listingPaymentStatus,"unpaid");assert.equal(freeRecord.status,record.status);assert.equal(freeRecord.inboxState,undefined);assert.equal(freeRecord.listingPurchasedAt,undefined);
+ assert.equal((await post("/api/developer-submission",{action:"submit_free"},{Cookie:""})).status,410);
+ assert.equal((await post("/api/developer-submission",{action:"submit_free"})).status,410);
+ assert.deepEqual((await db.collection("editorialRequests").doc(id).get()).data(),{...record,helpWanted:"Check the onboarding"});
  assert.equal((await db.collection("listingOrders").doc(`${id}-listing`).get()).exists,false);
- const resumed=await (await fetch(base+"/api/developer-submission",{headers:{Cookie:cookie}})).json();assert.equal(resumed.freeSubmittedAt,completed.freeSubmittedAt);
+ // A previously completed free request stays resumable and is not charged retroactively.
+ const completed={freeSubmittedAt:Date.now()-1000};
+ await db.collection("editorialRequests").doc(id).update(completed);
+ assert.equal((await post("/api/developer-submission",{action:"submit_free"})).status,410);
+ const resumed=await (await fetch(base+"/api/developer-submission",{headers:{Cookie:cookie}})).json();assert.equal(resumed.freeSubmittedAt,completed.freeSubmittedAt);assert.equal(resumed.selectedProduct,"listing");
  const first=await post("/api/developer-submission",{action:"inquiry",products:["focused_test"]});assert.equal(first.status,201);
  const inquiryAt=(await db.collection("editorialRequests").doc(id).get()).data().serviceInquiryAt;
  // Existing multi-product history remains intact after the public single-choice change.

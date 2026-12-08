@@ -19,6 +19,10 @@ test("listing work and holds are independent of signed service/deposit gates",()
 test("research brief includes payment, checklist and legacy context without access/contact credentials",()=>{
  const r={kind:"app",id:"abcdefghijklmnopqrst",createdAt:1,status:"received",appName:"Test",websiteUrl:"https://example.invalid?token=secret",storeUrl:"",privacyUrl:"https://example.invalid/privacy",availability:"Web",pricing:"Free",details:"Contact test@example.invalid\npassword: secret-value",developerAccessHash:"privatehash",email:"contact@example.invalid",selectedProduct:"focused_test",initiallyRequestedProducts:["listing"],listingPurchasedAt:1,listingPaymentStatus:"paid"};
  const text=researchBrief(r);assert.match(text,/Verified purchased products: Listing/);assert.match(text,/Eligibility checklist/);assert.match(text,/Legacy free request: Yes/);assert.match(text,/Human testing/);for(const secret of ["secret-value","token=secret","privatehash","test@example.invalid","contact@example.invalid"])assert.equal(text.includes(secret),false);
+ const goals=researchBrief({...r,userGoals:["Build muscle","Cardio"],helpWanted:"Feedback on logging",competitors:"An existing app"});
+ assert.match(goals,/Claimed user goals: Build muscle, Cardio/);
+ assert.match(goals,/Requested feedback: Feedback on logging/);
+ assert.match(goals,/App inspirations \/ alternatives: An existing app/);
 });
 
 test("public store package IDs survive brief redaction while capabilities are removed",()=>{assert.equal(redactBrief("https://play.google.com/store/apps/details?id=com.example.app&token=secret"),"https://play.google.com/store/apps/details?id=com.example.app");});

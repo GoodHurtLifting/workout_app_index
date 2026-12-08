@@ -1,7 +1,11 @@
 import { z } from "zod";
+import { finderGoalOptions } from "./finder-questions.ts";
+
+export const developerUserGoalsSchema = z.array(z.enum(finderGoalOptions)).max(finderGoalOptions.length)
+  .refine(goals => new Set(goals).size === goals.length, "Choose each goal once.").optional();
 
 export const developerProducts = {
-  listing: "Get listed",
+  listing: "App assessment",
   focused_test: "Human testing and follow-up",
   launch_review: "Experience review and promotional write-up",
   competitive_audit: "Product use and competitive comparison",
@@ -24,6 +28,7 @@ export const developerDetailsSchema = z.object({
   availability: z.string().trim().min(1).max(300),
   pricing: z.string().trim().min(1).max(300),
   details: z.string().trim().min(40).max(4000),
+  userGoals: developerUserGoalsSchema,
   helpWanted: z.string().trim().max(1500).default(""),
   competitors: z.string().trim().max(1000).default(""),
   differentiation: z.string().trim().max(1500).default(""),

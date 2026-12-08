@@ -5,7 +5,6 @@ import { authorizedDeveloper, developerCookie, newDeveloperAccess, requireSameOr
 import { EditorialRateLimitError, saveEditorialRequest } from "@/lib/editorial-requests";
 import { listingOrderRef } from "@/lib/listing-orders";
 import { listingCheckoutAvailable, stripeModeIsLive } from "@/lib/stripe-client";
-import { freeSubmissionUpdate } from "@/lib/free-submission";
 
 export async function GET() {
   const saved = await authorizedDeveloper();
@@ -13,7 +12,7 @@ export async function GET() {
   const data = developerDetailsSchema.parse(saved.data);
   return NextResponse.json({
     ok: true, id: saved.id, details: data, inquirySaved: Boolean(saved.data.serviceInquiryAt), freeSubmittedAt: saved.data.freeSubmittedAt ?? null,
-    paymentStatus: saved.data.listingPaymentStatus ?? "unpaid", selectedProduct: saved.data.selectedProduct ?? saved.data.initiallyRequestedProducts?.at(-1) ?? "free",
+    paymentStatus: saved.data.listingPaymentStatus ?? "unpaid", selectedProduct: saved.data.selectedProduct ?? saved.data.initiallyRequestedProducts?.at(-1) ?? "listing",
     checkoutAvailable: listingCheckoutAvailable(), testMode: !stripeModeIsLive(),
   }, { headers: { "Cache-Control": "no-store" } });
 }
@@ -25,17 +24,7 @@ export async function POST(request: Request) {
     if (raw.length > 14000) return NextResponse.json({ message: "Please shorten your answers." }, { status: 413 });
     const input = JSON.parse(raw);
     if (input.action === "submit_free") {
-      const saved = await authorizedDeveloper();
-      if (!saved) return NextResponse.json({ message: "Your session expired. Return to your app details." }, { status: 401 });
-      const completion = await saved.ref.firestore.runTransaction(async transaction => {
-        const [current, order] = await Promise.all([transaction.get(saved.ref), transaction.get(listingOrderRef(saved.id))]);
-        const previous = current.data();
-        if (!previous || previous.developerAccessHash !== saved.data.developerAccessHash || !(previous.developerAccessExpiresAt > Date.now())) throw new Error("Submission unavailable");
-        const update = freeSubmissionUpdate(previous, order.data()?.status, Date.now());
-        if (!previous.freeSubmittedAt) transaction.update(saved.ref, update);
-        return update;
-      });
-      return NextResponse.json({ ok: true, id: saved.id, ...completion }, { status: 201 });
+      return NextResponse.json({ message: "Free submissions are closed. App assessment now requires a $20 payment. Previously completed free submissions remain saved." }, { status: 410 });
     }
     if (input.action === "inquiry") {
       const saved = await authorizedDeveloper();
@@ -75,7 +64,6 @@ export async function POST(request: Request) {
     });
     return response;
   } catch (error) {
-    if (error instanceof Error && ["Submission unavailable", "Check existing payment"].includes(error.message)) return NextResponse.json({ message: "Check or close your existing payment before submitting for free. Your saved details and payment history are unchanged." }, { status: 409 });
     if (error instanceof Error && error.message === "Payment identity locked") return NextResponse.json({ message: "This order already has an app name and payment contact. Finish it before starting another app." }, { status: 409 });
     if (error instanceof EditorialRateLimitError) return NextResponse.json({ message: error.message }, { status: 429 });
     if (error instanceof ZodError || error instanceof SyntaxError) return NextResponse.json({ message: "Check your contact details, links and app description." }, { status: 400 });

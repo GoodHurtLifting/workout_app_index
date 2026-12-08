@@ -28,7 +28,7 @@ export function researchBrief(r: Extract<EditorialRequest, {kind:"app"}>): strin
     `Eligibility: ${eligibility.result}; notes: ${eligibility.note || "None"}`,
     "Eligibility checklist to investigate:", ...Object.entries(eligibilityChecks).map(([key,label])=>`- ${label}: ${eligibility.findings[key] ?? "unknown"}`),
     `Linked catalog ID: ${catalogConnection(r) || "None"}`,
-    `Developer goals: ${r.helpWanted || "Not supplied"}`, `Competitors: ${r.competitors || "Not supplied"}`, `Intended improvements: ${r.differentiation || "Not supplied"}`,
+    `Claimed user goals: ${r.userGoals?.join(", ") || "Not supplied"}`, `Requested feedback: ${r.helpWanted || "Not supplied"}`, `App inspirations / alternatives: ${r.competitors || "Not supplied"}`, `Intended improvements: ${r.differentiation || "Not supplied"}`,
     "Original developer description:", r.details,
     "Keep public sources, developer statements and hands-on observations distinct. Record dated findings and unknowns. Ordinary factual listings do not require hands-on testing. Catalog source checks, owner approval and explicit publication remain separate from client delivery.",
   ].join("\n"));

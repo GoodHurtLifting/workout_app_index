@@ -7,7 +7,7 @@ import { PublicInformationLayout } from "@/components/public-information-layout"
 export const metadata: Metadata = {
   title: "Submit a Fitness App | Workout App Index",
   description:
-    "Submit your fitness app for free to the normal research queue, or choose optional $20 expedited factual assessment and larger research services.",
+    "Submit your fitness app for a $20 factual assessment, or request separately scoped testing and research services.",
   alternates: { canonical: "/submit-app" },
 };
 
@@ -19,7 +19,7 @@ export default function SubmitAppPage() {
     <PublicInformationLayout
       eyebrow="FOR APP DEVELOPERS"
       title="Submit your app"
-      introduction="Submitting your app is free. Tell us about your product, then submit to the normal research queue or choose optional expedited assessment and research services."
+      introduction="App assessment costs $20. Tell us about your product, then continue to secure payment or request a separately scoped testing or research service."
     >
       <section>
         <h2>Requirements before we can consider it</h2>
@@ -37,7 +37,7 @@ export default function SubmitAppPage() {
             and free tier limits must be publicly stated or supplied for review.
           </li>
           <li>
-            Provide clear details of its workouts or programs, logging,
+            Explain what your app helps users do and how, including its workouts or programs, logging,
             progression, coaching, AI use, and any important equipment needs.
           </li>
           <li>
@@ -50,10 +50,7 @@ export default function SubmitAppPage() {
           </li>
         </ol>
         <p>
-          Free submissions enter the normal research queue and are considered as capacity allows.
-          They carry no promise of hands-on testing, publication or a response by a specific date.
-          After saving your details, choose Submit for free to complete your request.
-          Optional expedited factual assessment and profile preparation costs $20.
+          App assessment and factual profile preparation costs $20. Saving your details alone does not start assessment.
           Assessment is within five business days once payment, complete information and required access are in place.
           If an app is ineligible or WAI cannot deliver, we refund the fee in full.
           Publication requires source checks and owner approval. Payment has no bearing on findings or finder placement.

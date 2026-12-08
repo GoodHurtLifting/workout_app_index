@@ -88,7 +88,7 @@ export function matchingFacts(app:AppRecord):AppRecord {
     platforms:list("platforms",app.platforms),ai:supportedFact(app,"ai")?app.ai:"Not assessed",goals:list("goals",app.goals),level:list("level",app.level),supportedTrainingEnvironments:list("supportedTrainingEnvironments",app.supportedTrainingEnvironments),
     features:list("features",app.features).filter(feature=>
       (feature!=="Fast logging" || supportedFact(app,"feature:Fast logging",true)) &&
-      (!/Progression|Adaptive/.test(feature) || app.features.includes("Automatic progression") && supportedFact(app,"feature:Automatic progression"))),
+      (!/progression|adaptive/i.test(feature) || app.features.includes("Automatic progression") && supportedFact(app,"feature:Automatic progression"))),
     authorship:supportedFact(app,"authorship")?app.authorship:"Not assessed",
     type:"Factual profile", // A marketing category must not imply tested fast logging.
     trainingRelationship:supportedFact(app,"trainingRelationship") && app.trainingRelationship?app.trainingRelationship:{planningStyle:"Not assessed",secondaryStyles:[],choiceLoad:"Not assessed",continuity:"Not assessed",customization:"Not assessed",idealUser:"Not established",notFor:"Not established"},

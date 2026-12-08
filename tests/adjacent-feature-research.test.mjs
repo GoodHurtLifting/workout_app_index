@@ -61,7 +61,7 @@ test("wearable preference respects documented platforms and paid-feature boundar
 
 test("wearable selections restore and unselected audits do not change core matching",()=>{
  const extras=finderQuestions.find(question=>question.key==="extras");assert.ok(extras.options.includes("Wearable integration"));
- const saved=Object.fromEntries(finderQuestions.filter(question=>!question.multiple).map(question=>[question.key,question.options[0]]));
+ const saved=Object.fromEntries(finderQuestions.filter(question=>question.key!=="extras").map(question=>[question.key,question.options[0]]));
  assert.equal(validFinderAnswers({...saved,extras:"Nutrition|Wearable integration"}),true);
  for(const app of apps) assert.equal(fitScore(publicCatalogRecord(app),{}),fitScore(app,{}));
  const future={...apps[0],adjacentFeatureEvidence:{...adjacentFeatureResearch.jefit,checkedAt:"2999-01-01"}};

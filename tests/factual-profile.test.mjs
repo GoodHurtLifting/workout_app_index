@@ -60,6 +60,14 @@ test("documented preferences earn points while unobserved fast logging earns non
   assert.equal(fitScore(record,{goal:"Build muscle"}),fitScore(record,{})+14);
 });
 
+test("automatic progression needs its specific evidence for combined feature points and explanations",()=>{
+ const record=factualFixture();record.features=["Automatic progression"];bind(record,"features");
+ const answers={extras:"Automatic progression"};
+ assert.equal(fitScore(record,answers),fitScore(record,{}));
+ bind(record,"feature:Automatic progression");
+ assert.equal(fitScore(record,answers),fitScore(record,{})+12);
+});
+
 test("historical scores remain private and are stripped from factual publication payloads",()=>{
   const record={...factualFixture(),legit:87,legitAssessment:withPrivateLegacyScoreDraft(apps[0],apps[0]).legitAssessment,originalityProfile:getOriginalityProfile(apps[0])};
   const before=catalogRecordFingerprint(record);

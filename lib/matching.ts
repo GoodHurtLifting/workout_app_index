@@ -1,4 +1,6 @@
 import { currentAdjacentFinding } from "./adjacent-features.ts";
+import { requestedMonthlyPrice } from "./catalog-access-proposals.ts";
+import { requiresPaidSportsProgram } from "./catalog-sports-proposals.ts";
 import {
   getTrainingRelationship,
   type AppRecord,
@@ -6,9 +8,9 @@ import {
 
 import { matchingFacts, isFactual, supportedFact, factValue } from "./catalog-facts.ts";
 
-import { normalizeFinderAnswers, selectedAdjacentFeatures } from "./finder-questions.ts";
+import { normalizeFinderAnswers, selectedAdjacentFeatures, selectedGoals, trainingFeatureOptions, cardioTrainingEnvironments } from "./finder-questions.ts";
 
-export const fitMethodologyVersion = "fit-5";
+export const fitMethodologyVersion = "fit-6";
 
 export type FinderAnswers = Record<string, string>;
 
@@ -17,6 +19,25 @@ const budgetCeiling: Record<string, number> = {
   "Up to $10 monthly": 10,
   "Up to $20 monthly": 20,
 };
+
+// Match equivalent recorded terms without rewriting owner data or inferring equipment.
+const goalAliases:Record<string,string[]> = {
+  "Build muscle":["Build muscle","Muscle building","Hypertrophy"],
+  "Get stronger":["Get stronger","Strength"],
+  "Fat burn":["Fat burn","Fat loss","Weight loss"],
+  "Cardio":["Cardio","Running","Cycling","Cardiovascular fitness"],
+  "Stay consistent":["Stay consistent","Consistency"],
+};
+const environmentAliases:Record<string,string[]> = {
+  "Commercial gym":["Commercial gym","Gym"],
+  "Home gym":["Home gym","Home"],
+  "Outdoors":["Outdoors","Outdoor running","Outdoor walking","Outdoor walking / hiking","Outdoor cycling"],
+  "Cardio machines":["Cardio machines","Treadmill","Stationary bike","Indoor cycling","Rowing machine"],
+};
+function recordedTermMatches(recorded:string[],aliases:string[]):boolean {
+  const values=new Set(recorded.map(value=>value.trim().toLowerCase()));
+  return aliases.some(value=>values.has(value.toLowerCase()));
+}
 
 function supportsProvenProgramChoice(app: AppRecord): boolean {
   const relationship = getTrainingRelationship(app);
@@ -75,6 +96,12 @@ export function exclusionReasons(
   )
     reasons.push(uncertain("programLibrary") ? "Program choice is not established" : "Does not offer a program library");
   const needsPaidAccess = requestedExperienceNeedsPaidAccess(app, answers);
+  const sportsPaid=selectedGoals(answers.goal).includes("Sports performance")&&requiresPaidSportsProgram(raw);
+  if(answers.budget==="Free only" && sportsPaid)reasons.push("Documented sport-specific programs are purchased separately");
+  if(answers.budget==="Free only" && selectedGoals(answers.goal).includes("Cardio") &&
+    currentAdjacentFinding(raw.adjacentFeatureEvidence,"Cardio") && raw.adjacentFeatureEvidence?.features.Cardio.status==="Documented" &&
+    raw.adjacentFeatureEvidence.features.Cardio.requiresPaid===true)
+    reasons.push("Documented cardio training requires paid access");
   const freeField = answers.job === "Give me a complete program" ? "freeTierCapabilities.completeProgram" : answers.job === "Adapt training for me" ? "freeTierCapabilities.adaptiveProgramming" : answers.job === "Let me choose a proven program" ? "freeTierCapabilities.programLibrary" : null;
   if (answers.budget === "Free only" && needsPaidAccess)
     reasons.push((uncertain("hasUsableFreeTier") || app.hasUsableFreeTier===true && Boolean(freeField && uncertain(freeField))) ? "Free access to the requested experience is not established" : "The requested experience is not available in the free tier");
@@ -85,22 +112,24 @@ export function exclusionReasons(
   )
     reasons.push(uncertain("supportsOneTimePurchase") ? "One-time purchase access is not established" : "The requested experience requires a recurring subscription");
   const ceiling = budgetCeiling[answers.budget];
+  const monthlyPrice=requestedMonthlyPrice(app,answers.job);
+  if(ceiling && sportsPaid)reasons.push("Sport-specific program pricing is separate from the base app; access within this monthly budget is not established");
   if (
     ceiling &&
     needsPaidAccess &&
-    app.monthlyPrice !== null &&
-    app.monthlyPrice > ceiling
+    monthlyPrice !== null &&
+    monthlyPrice > ceiling
   )
     reasons.push(`Paid access costs more than $${ceiling} per month`);
-  if (ceiling && app.monthlyPrice === null && needsPaidAccess)
+  if (ceiling && monthlyPrice === null && needsPaidAccess)
     reasons.push("Price could not be verified within your budget");
   if (
     answers.equipment &&
     !["It varies", "Not sure"].includes(answers.equipment) &&
-    !app.supportedTrainingEnvironments.includes(answers.equipment)
+    !recordedTermMatches(app.supportedTrainingEnvironments,environmentAliases[answers.equipment] ?? [answers.equipment])
   )
     reasons.push(
-      uncertain("supportedTrainingEnvironments") ? `Training-environment support is not established for ${answers.equipment.toLowerCase()}` : `Does not clearly support ${answers.equipment.toLowerCase()} training`,
+      uncertain("supportedTrainingEnvironments") || cardioTrainingEnvironments.some(environment => environment === answers.equipment) ? `Training-environment support is not established for ${answers.equipment.toLowerCase()}` : `Does not clearly support ${answers.equipment.toLowerCase()} training`,
     );
   return reasons;
 }
@@ -148,33 +177,11 @@ export function fitScore(
   } else if (relationship.secondaryStyles?.includes(preferredPlanningStyle)) {
     score += 9;
   }
-  const goal =
-    answers.goal === "Stay consistent" ? "Consistency" : answers.goal;
-  if (goal && app.goals.includes(goal)) score += 14;
-  const priorityMatches: Record<string, (candidate: AppRecord) => boolean> = {
-    "Fast logging": (candidate) => candidate.features.includes("Fast logging"),
-    "Expert programs": (candidate) =>
-      candidate.authorship === "Trainer-written" ||
-      candidate.features.includes("Expert programs"),
-    "Automatic progression": (candidate) =>
-      candidate.features.some(
-        (feature) =>
-          feature.includes("Progression") || feature.includes("Adaptive"),
-      ),
-    "Detailed analytics": (candidate) =>
-      candidate.features.some((feature) => /analytics|charts/i.test(feature)),
-    "Built-in motivation": (candidate) =>
-      candidate.features.includes("Built-in motivation") ||
-      candidate.features.includes("Leaderboards"),
-    Community: (candidate) =>
-      candidate.features.includes("Community") ||
-      candidate.features.includes("Training circles"),
-    "Human coaching": (candidate) =>
-      candidate.features.includes("Human coaching"),
-    "Offline use": (candidate) => candidate.features.includes("Offline use"),
-  };
-  if (priorityMatches[answers.priority]?.(app)) {
-    score += 12;
+  const goals = selectedGoals(answers.goal);
+  if (goals.length) score += Math.round(14 * matchedGoals(app, answers.goal).length / goals.length);
+  const preferredFeatures = preferredTrainingFeatures(answers);
+  if (preferredFeatures.length) {
+    score += Math.round(12 * matchedTrainingFeatures(app,answers).length / preferredFeatures.length);
   }
   const level =
     answers.level === "Completely new"
@@ -195,6 +202,39 @@ export function fitScore(
   return Math.min(score, 98);
 }
 
+const trainingFeatureMatches: Record<string, (candidate: AppRecord) => boolean> = {
+    "Fast logging": (candidate) => candidate.features.includes("Fast logging"),
+    "Expert programs": (candidate) =>
+      candidate.authorship === "Trainer-written" ||
+      candidate.features.includes("Expert programs"),
+    "Automatic progression": (candidate) =>
+      candidate.features.some(
+        (feature) =>
+          /progression|adaptive/i.test(feature),
+      ),
+    "Detailed analytics": (candidate) =>
+      candidate.features.some((feature) => /analytics|charts/i.test(feature)),
+    "Built-in motivation": (candidate) =>
+      candidate.features.includes("Built-in motivation") ||
+      candidate.features.includes("Leaderboards"),
+    Community: (candidate) =>
+      candidate.features.includes("Community") ||
+      candidate.features.includes("Training circles"),
+    "Human coaching": (candidate) =>
+      candidate.features.includes("Human coaching"),
+    "Offline use": (candidate) => candidate.features.includes("Offline use"),
+  };
+
+function preferredTrainingFeatures(answers:FinderAnswers):Array<typeof trainingFeatureOptions[number]> {
+  const selected = new Set((answers.extras ?? "").split("|"));
+  return trainingFeatureOptions.filter(option => selected.has(option));
+}
+
+export function matchedTrainingFeatures(app:AppRecord,input:FinderAnswers):string[] {
+  const facts=matchingFacts(app);
+  return preferredTrainingFeatures(normalizeFinderAnswers(input)).filter(option => trainingFeatureMatches[option](facts));
+}
+
 // Explicit feature labels only: descriptions, health integrations, and body measurements
 // do not establish these capabilities. Factual profiles also pass the evidence gate.
 const adjacentFeatureLabels:Record<string,string[]> = {
@@ -208,6 +248,8 @@ const adjacentFeatureLabels:Record<string,string[]> = {
 export function matchedAdjacentFeatures(app:AppRecord,answers:FinderAnswers):string[] {
   const facts=matchingFacts(app);
   return selectedAdjacentFeatures(answers.extras).filter(option => {
+    // Legacy extra selections must not count Cardio twice when it is also a goal.
+    if (option === "Cardio" && selectedGoals(answers.goal).includes("Cardio")) return false;
     const audit=app.adjacentFeatureEvidence;
     if (audit) {
       const finding=audit.features[option];
@@ -221,17 +263,24 @@ export function matchedAdjacentFeatures(app:AppRecord,answers:FinderAnswers):str
   });
 }
 
+export function matchedGoals(app:AppRecord, value:string|undefined):string[] {
+  app=matchingFacts(app);
+  return selectedGoals(value).filter(goal => {
+    return recordedTermMatches(app.goals,goalAliases[goal] ?? [goal]);
+  });
+}
+
 export function matchReasons(app:AppRecord, input:FinderAnswers):string[] {
   const answers=normalizeFinderAnswers(input);const facts=matchingFacts(app);const reasons:string[]=[];
-  const extras=matchedAdjacentFeatures(app,answers);
-  if(extras.length) reasons.push(`Additional preferences: ${extras.join(", ")}`);
+  const features=[...matchedTrainingFeatures(app,answers),...matchedAdjacentFeatures(app,answers)];
+  if(features.length) reasons.push(`Preferred features: ${features.join(", ")}`);
   const platform=answers.platform==="iPhone"?"iOS":answers.platform;
   if(platform && facts.platforms.includes(platform)) reasons.push(`Available for ${answers.platform}`);
   const styles:Record<string,string>={"Show me the next workout, with no decisions needed":"Follow a complete path","Give me a few proven programs to choose from":"Choose a proven path","Adjust the workout based on my recent training":"Let the app adapt","Let me build exactly what I want":"Build it yourself","Just stay out of the way while I log":"Just log the work"};
   const style=styles[answers.planning];const relationship=getTrainingRelationship(facts);
   if(style && (relationship.planningStyle===style || relationship.secondaryStyles?.includes(style as typeof relationship.planningStyle))) reasons.push("Fits the way you want to plan training");
-  const goal=answers.goal==="Stay consistent"?"Consistency":answers.goal;
-  if(goal && facts.goals.includes(goal)) reasons.push(`Supports your goal: ${answers.goal.toLowerCase()}`);
+  const goals=matchedGoals(facts,answers.goal);
+  if(goals.length) reasons.push(`Supports your ${goals.length===1?"goal":"goals"}: ${goals.join(", ").toLowerCase()}`);
   if(answers.budget==="Free only" && !exclusionReasons(app,answers).length) reasons.push("Your requested experience has free access");
   return reasons.slice(0,3);
 }

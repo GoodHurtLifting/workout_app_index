@@ -9,6 +9,8 @@ import { AdjacentFeatureEditor } from "@/components/adjacent-feature-editor";
 import { updateCatalogApp } from "@/app/admin/actions";
 import { PersonAssociationEditor } from "@/components/person-association-editor";
 import { AdminSubmitButton } from "@/components/admin-submit-button";
+import { finderQuestions,cardioTrainingEnvironments } from "@/lib/finder-questions";
+import { cardioResearchUpdates } from "@/lib/cardio-research-proposals";
 
 const planningStyles = [
   "Not assessed",
@@ -50,7 +52,10 @@ export function CatalogReviewForm({ app, savedFingerprint,publiclyListed=false,s
       <label>Platforms, comma separated<input name="platforms" defaultValue={app.platforms.join(", ")} /></label>
       <label>Experience levels, comma separated<input name="level" defaultValue={app.level.join(", ")} /></label>
       <label>Training goals, comma separated<input name="goals" defaultValue={app.goals.join(", ")} /></label>
+      <p className="editor-help">Finder goals: {finderQuestions.find(question=>question.key==="goal")!.options.join(", ")}. Stay consistent matches Consistency; Fat burn also matches Fat loss or Weight loss. Add only goals supported by the app&apos;s evidence.</p>
       <label>Training environments, comma separated<input name="supportedTrainingEnvironments" defaultValue={app.supportedTrainingEnvironments.join(", ")} /></label>
+      <p className="editor-help">Cardio settings use the exact values {cardioTrainingEnvironments.join(" or ")}. Record their own supporting evidence; gym support or cardio logging alone does not establish either setting.</p>
+      {cardioResearchUpdates[app.id] && <p className="editor-help">Cardio/wearable source review, {cardioResearchUpdates[app.id].checkedAt ?? "2026-12-07"} — human check: {cardioResearchUpdates[app.id].humanCheck} Proposed fields still need owner acceptance; this is not a device test.</p>}
       <label>Notable features, comma separated<textarea name="features" defaultValue={app.features.join(", ")} rows={5} /></label>
       <div className="check-grid">
         <FactBoolean name="deliversCompleteProgram" value={app.deliversCompleteProgram} label="Complete program" />

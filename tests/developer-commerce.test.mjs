@@ -11,6 +11,16 @@ test("listing-only details allow optional goals and reject unsafe URLs and overs
  assert.equal(developerDetailsSchema.parse(details).helpWanted,"");
  for(const bad of [{...details,privacyUrl:"javascript:alert(1)"},{...details,helpWanted:"x".repeat(1501)},{...details,email:"bad"}]) assert.equal(developerDetailsSchema.safeParse(bad).success,false);
 });
+
+test("developer user goals accept multiple finder choices and preserve older submissions",()=>{
+ assert.equal(developerDetailsSchema.parse(details).userGoals,undefined);
+ const userGoals=["Build muscle","Fat burn","Cardio"];
+ assert.deepEqual(developerDetailsSchema.parse({...details,userGoals}).userGoals,userGoals);
+ assert.deepEqual(developerDetailsSchema.parse({...details,userGoals:[]}).userGoals,[]);
+ for(const userGoals of ["Cardio",["Unknown goal"],["Cardio","Cardio"],Array(20).fill("Cardio")]){
+  assert.equal(developerDetailsSchema.safeParse({...details,userGoals}).success,false);
+ }
+});
 test("listing states enforce the server price and distinguish pending, failed, cancelled and refunds",()=>{
  const base={amount:2000,currency:"usd",paymentStatus:"unpaid",sessionStatus:"open",refunded:0};
  assert.equal(listingPaymentSnapshot(base).status,"checkout_open");

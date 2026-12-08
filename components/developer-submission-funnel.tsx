@@ -4,10 +4,11 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { loadStripe, type StripeEmbeddedCheckout } from "@stripe/stripe-js";
 import { developerProducts, productIds, type DeveloperDetails, type DeveloperProduct } from "@/lib/developer-offers";
+import { finderGoalOptions } from "@/lib/finder-questions";
 import { analyticsConsentGranted, trackEvent, trackEventWhenReady } from "@/lib/analytics";
 import { trackDeveloperEvent, type DeveloperEvent } from "@/lib/developer-analytics";
 
-const blank: DeveloperDetails = { kind: "app", name: "", email: "", companyWebsite: "", appName: "", websiteUrl: "", storeUrl: "", privacyUrl: "", availability: "", pricing: "", details: "", helpWanted: "", competitors: "", differentiation: "" };
+const blank: DeveloperDetails = { kind: "app", name: "", email: "", companyWebsite: "", appName: "", websiteUrl: "", storeUrl: "", privacyUrl: "", availability: "", pricing: "", details: "", userGoals: [], helpWanted: "", competitors: "", differentiation: "" };
 const storageKey = "wai-developer-form-v1";
 const offers: Record<DeveloperProduct, { benefit: string; description: string; includes: string[] }> = {
   listing: {
@@ -44,7 +45,7 @@ export function DeveloperSubmissionFunnel() {
   const [checkoutAvailable, setCheckoutAvailable] = useState(false);
   const [testMode, setTestMode] = useState(true);
   const [paymentStatus, setPaymentStatus] = useState("unpaid");
-  const [selected, setSelected] = useState<DeveloperProduct | "free">("free");
+  const [selected, setSelected] = useState<DeveloperProduct>("listing");
   const [acceptTerms, setAcceptTerms] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const started = useRef(false);
@@ -66,7 +67,7 @@ export function DeveloperSubmissionFunnel() {
         const data = await response.json();
         if (!active) return;
         // A fresh local draft wins until Next saves it to the server.
-        try { if (!sessionStorage.getItem(storageKey)) setDetails(data.details); } catch { setDetails(data.details); }
+        try { if (!sessionStorage.getItem(storageKey)) setDetails({ ...blank, ...data.details }); } catch { setDetails({ ...blank, ...data.details }); }
         setId(data.id);
         setInquirySaved(data.inquirySaved);
         setFreeSubmitted(Boolean(data.freeSubmittedAt));
@@ -75,7 +76,7 @@ export function DeveloperSubmissionFunnel() {
         setTestMode(data.testMode);
         let choice = data.selectedProduct;
         try { choice = sessionStorage.getItem(`${storageKey}-offer-${data.id}`) ?? choice; } catch { /* Saved server choice is still available. */ }
-        if (choice === "free" || productIds.includes(choice)) setSelected(choice);
+        if (productIds.includes(choice)) setSelected(choice);
         if (data.freeSubmittedAt || new URL(location.href).searchParams.get("checkout") === "return" || history.state?.waiDeveloperStep === 2) setStep(2);
       } catch { /* Preserve locally entered information. */ }
     };
@@ -101,11 +102,11 @@ export function DeveloperSubmissionFunnel() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
-  function update(key: keyof DeveloperDetails, value: string) {
+  function update(key: keyof DeveloperDetails, value: string | string[]) {
     const next = { ...details, [key]: value };
     setDetails(next);
     try { sessionStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Server save remains available on Next. */ }
-    if (!started.current && key !== "companyWebsite" && value.trim()) {
+    if (!started.current && key !== "companyWebsite" && (typeof value === "string" ? value.trim() : value.length)) {
       started.current = true;
       trackEvent("submission_started");
     }
@@ -150,23 +151,8 @@ export function DeveloperSubmissionFunnel() {
     finally { setBusy(false); }
   }
 
-  async function submitFree() {
-    if (busy || checkoutOpen) return;
-    setBusy(true); setMessage("");
-    try {
-      const response = await fetch("/api/developer-submission", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "submit_free" }) });
-      const result = await response.json();
-      if (response.status !== 201 || !result.ok || !result.freeSubmittedAt) throw new Error(result.message || "We could not complete your free submission. Please try again.");
-      recordOnce("submission_free_completed");
-      setFreeSubmitted(true); setShowPaidOptions(false);
-      history.replaceState({ ...history.state, waiDeveloperStep: 2 }, "", "/submit-app?step=complete");
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    } catch (error) { setMessage(error instanceof Error ? error.message : "Please try again."); }
-    finally { setBusy(false); }
-  }
-
   async function inquiry() {
-    if (busy || checkoutOpen || (selected === "listing" || selected === "free")) return;
+    if (busy || checkoutOpen || selected === "listing") return;
     setBusy(true);
     setMessage("");
     try {
@@ -243,15 +229,15 @@ export function DeveloperSubmissionFunnel() {
     if (!response.ok) { setMessage("Please try again."); return; }
     try { sessionStorage.removeItem(storageKey); sessionStorage.removeItem(`${storageKey}-offer-${id}`); } catch { /* Optional storage. */ }
     checkout.current?.destroy();
-    checkout.current = null; setCheckoutOpen(false); setDetails(blank); setId(""); setInquirySaved(false); setFreeSubmitted(false); setShowPaidOptions(false); setPaymentStatus("unpaid"); setSelected("free"); setAcceptTerms(false); setMessage(""); started.current = false;
+    checkout.current = null; setCheckoutOpen(false); setDetails(blank); setId(""); setInquirySaved(false); setFreeSubmitted(false); setShowPaidOptions(false); setPaymentStatus("unpaid"); setSelected("listing"); setAcceptTerms(false); setMessage(""); started.current = false;
     history.replaceState({}, "", "/submit-app"); setStep(1);
   }
 
-  function choose(product: DeveloperProduct | "free") {
+  function choose(product: DeveloperProduct) {
     if (busy || checkoutOpen) return;
     setSelected(product);
     try { sessionStorage.setItem(`${storageKey}-offer-${id}`, product); } catch { /* Optional browser storage. */ }
-    if (product !== "free") trackDeveloperEvent("submission_service_selected", id, product);
+    trackDeveloperEvent("submission_service_selected", id, product);
   }
 
   function back() {
@@ -266,7 +252,7 @@ export function DeveloperSubmissionFunnel() {
     <p className="eyebrow">STEP {step} OF 2</p>
     {step === 1 ? <form className="editorial-request-form" onSubmit={next}>
       <h2>Tell us about your app</h2>
-      <p>Submitting your app is free. Save your details, then submit to the normal research queue or choose optional expedited assessment or a larger service.</p>
+      <p>App assessment costs $20. Save your details, then continue to secure payment or request a separately scoped service. Saving details alone does not start assessment.</p>
       <div className="editorial-form-pair">
         <label>Your name<input name="name" required maxLength={100} autoComplete="name" value={details.name} onChange={e => update("name", e.target.value)} /></label>
         <label>Email<input name="email" type="email" required maxLength={254} autoComplete="email" value={details.email} onChange={e => update("email", e.target.value)} /></label>
@@ -280,34 +266,34 @@ export function DeveloperSubmissionFunnel() {
         <label>Platforms and countries<input required maxLength={300} value={details.availability} onChange={e => update("availability", e.target.value)} /></label>
         <label>Price, trial and free tier<input required maxLength={300} value={details.pricing} onChange={e => update("pricing", e.target.value)} /></label>
       </div>
-      <label>Brief description (Include basic functionality and anything unique)<textarea required minLength={40} maxLength={4000} rows={6} value={details.details} onChange={e => update("details", e.target.value)} /></label>
-      <label>Which apps inspired yours, or compete with it?<textarea maxLength={1000} rows={2} value={details.competitors} onChange={e => update("competitors", e.target.value)} /></label>
+      <fieldset className="developer-goals">
+        <legend>What does your app help users do?</legend>
+        <p>Optional: choose all that apply, then explain how below. These are your product claims for WAI to assess.</p>
+        <div className="check-grid">{finderGoalOptions.map(goal => <label key={goal}><input type="checkbox" checked={(details.userGoals ?? []).includes(goal)} onChange={event => update("userGoals", event.target.checked ? [...(details.userGoals ?? []),goal] : (details.userGoals ?? []).filter(value => value !== goal))} />{goal}</label>)}</div>
+      </fieldset>
+      <label>How does your app help users achieve those goals?<textarea required minLength={40} maxLength={4000} rows={6} value={details.details} onChange={e => update("details", e.target.value)} /></label>
+      <label>Which apps inspired yours, or which did you feel you could improve upon?<textarea maxLength={1000} rows={2} value={details.competitors} onChange={e => update("competitors", e.target.value)} /></label>
       <label>What did you want to improve or do differently?<textarea maxLength={1500} rows={3} value={details.differentiation} onChange={e => update("differentiation", e.target.value)} /></label>
-      <label>Where would you like help?<textarea maxLength={1500} rows={3} value={details.helpWanted} onChange={e => update("helpWanted", e.target.value)} /></label>
+      <label>Is there any specific part of your app you want feedback on?<textarea maxLength={1500} rows={3} value={details.helpWanted} onChange={e => update("helpWanted", e.target.value)} /></label>
       <p>We keep your request private and use it to assess your app and respond. Please keep passwords and private health information out of your answers. <Link href="/privacy">Privacy</Link></p>
       <button type="submit" disabled={busy}>{busy ? "Saving..." : "Next"}</button>
     </form> : showingFreeConfirmation ? <div className="developer-success" role="status">
       <h2>Your free submission is complete</h2><p>{details.appName} is in the normal research queue. We consider free submissions as capacity allows. There is no promise of hands-on testing, publication or a response by a specific date.</p>
       <p>No payment is needed. Your app details are saved.</p>
       {inquirySaved && <p>Your optional service inquiry is also saved. Its scope, timing and price will be agreed separately.</p>}
-      <button className="developer-button-secondary" type="button" onClick={() => { setSelected("listing"); setShowPaidOptions(true); }}>Explore optional expedited assessment and services</button>
+      <button className="developer-button-secondary" type="button" onClick={() => { setSelected("listing"); setShowPaidOptions(true); }}>Explore paid assessment and services</button>
       <button className="developer-button-link" type="button" disabled={busy} onClick={() => void anotherApp()}>Start a different submission</button>
     </div> : <div>
       <h2>Choose how we can help {details.appName}</h2>
       {paymentStatus === "paid" && <div className="developer-success" role="status"><strong>Payment received — $20</strong><p>Your listing payment is confirmed. We will assess your app within five business days once complete information and required access are available.</p></div>}
       <fieldset className="developer-offers" disabled={busy || checkoutOpen}>
-        <legend>Submit for free or choose optional support</legend>
-        <p>Your details are saved. Choose Submit for free to complete your request without paying, or select optional support. We will agree the scope and price of any larger engagement with you.</p>
+        <legend>Choose assessment or a scoped service</legend>
+        <p>Your details are saved. App assessment requires a $20 payment. For a larger engagement, request a service and we will agree its scope and price before work starts.</p>
         <div className="developer-offer-grid">
-          <article className="developer-offer" data-selected={selected === "free"}>
-            <div className="developer-offer-heading"><input type="radio" name="developer-product" id="offer-free" checked={selected === "free"} onChange={() => choose("free")} /><h3><label htmlFor="offer-free">Submit for free</label></h3></div>
-            <p>Join the normal research queue. We consider submissions as capacity allows, with no promise of hands-on testing, publication or a response by a specific date.</p>
-            <button className="developer-button-primary" type="button" onClick={() => void submitFree()} disabled={busy || freeSubmitted || ["paid", "refunded", "partially_refunded"].includes(paymentStatus)}>{freeSubmitted ? "Free submission complete" : busy ? "Submitting..." : "Submit for free"}</button>
-          </article>
           {productIds.map(product => <article key={product} className="developer-offer" data-selected={selected === product}>
             <div className="developer-offer-heading">
               <input type="radio" name="developer-product" id={`offer-${product}`} checked={selected === product} onChange={() => choose(product)} aria-describedby={`offer-description-${product}`} />
-              <h3><label htmlFor={`offer-${product}`}>{product === "listing" ? "Expedite assessment — $20" : developerProducts[product]}</label></h3>
+              <h3><label htmlFor={`offer-${product}`}>{product === "listing" ? "App assessment — $20" : developerProducts[product]}</label></h3>
             </div>
             <p className="developer-offer-benefit">{offers[product].benefit}</p>
             <p id={`offer-description-${product}`}>{offers[product].description}</p>
@@ -317,11 +303,11 @@ export function DeveloperSubmissionFunnel() {
       </fieldset>
       <div className="developer-offer-actions">
         {!checkoutOpen && <>
-          <p className="developer-choice-summary">Selected: <strong>{selected === "free" ? "Submit for free" : selected === "listing" ? "Expedite assessment — $20" : developerProducts[selected]}</strong>{selected !== "free" && selected !== "listing" ? " — scope and price agreed before work starts" : ""}</p>
-          {selected === "free" ? null : selected === "listing" ? ["paid", "refunded", "partially_refunded"].includes(paymentStatus) ? <p className="developer-payment-note">{paymentStatus === "paid" ? "Your listing payment is complete. No further payment is needed for this submission." : "This listing order has a refund recorded. Contact WAI with any billing questions."}</p> : <>
+          <p className="developer-choice-summary">Selected: <strong>{selected === "listing" ? "App assessment — $20" : developerProducts[selected]}</strong>{selected !== "listing" ? " — scope and price agreed before work starts" : ""}</p>
+          {selected === "listing" ? ["paid", "refunded", "partially_refunded"].includes(paymentStatus) ? <p className="developer-payment-note">{paymentStatus === "paid" ? "Your listing payment is complete. No further payment is needed for this submission." : "This listing order has a refund recorded. Contact WAI with any billing questions."}</p> : <>
             {testMode && checkoutAvailable && <p role="status">Test checkout. Use Stripe test payment details.</p>}
-            {!checkoutAvailable && <p role="status">Listing checkout is being set up. Your details are saved. You can still submit for free or choose a service inquiry.</p>}
-            <label className="developer-terms"><input type="checkbox" checked={acceptTerms} onChange={e => setAcceptTerms(e.target.checked)} /> <span>I accept the <Link href="/terms">listing terms and refund policy</Link>.</span></label>
+            {!checkoutAvailable && <p role="status">Listing checkout is being set up. Your details are saved. Please return to complete payment later, or choose a service inquiry.</p>}
+            <label className="developer-terms"><input type="checkbox" checked={acceptTerms} onChange={e => setAcceptTerms(e.target.checked)} /> <span>I accept the <Link href="/terms">assessment terms and refund policy</Link>.</span></label>
             <button className="developer-button-primary" type="button" onClick={() => { trackDeveloperEvent("submission_service_selected", id, "listing"); void pay(); }} disabled={busy || !checkoutAvailable || !acceptTerms}>Continue to payment — $20</button>
           </> : <button className="developer-button-primary" type="button" disabled={busy} onClick={() => void inquiry()}>{busy ? "Saving..." : "Submit request"}</button>}
         </>}

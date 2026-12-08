@@ -43,6 +43,12 @@ test("rows and lengthy sections start collapsed while eligibility, catalog and c
   for (const label of ["Listed · review complete", "Eligibility", "0/6", "Catalog preparation", "Work and payments", "Save scope and price", "Save invoice references", "Reopen request", "Original developer claims"]) assert.ok(html.includes(label), label);
 });
 
+test("submitted user goals and feedback are visible as private developer claims",()=>{
+ const submitted={...request,userGoals:["Build muscle","Cardio"],helpWanted:"Feedback on onboarding",competitors:"Example inspiration",differentiation:"Less setup"};
+ const html=renderToStaticMarkup(React.createElement(SubmissionInboxCard,{request:submitted,catalogOptions:[]}));
+ for(const text of ["Claimed user goals: ","Build muscle, Cardio","Requested feedback: ","Feedback on onboarding","App inspirations / alternatives: ","Example inspiration","Less setup"])assert.ok(html.includes(text),text);
+});
+
 test("earlier testing is readable even without new submission notes; raw audit payloads never render", () => {
   const r = { ...request, reviewRounds: [{ number: 1, testedScope: "Explored the workout log", decisionNote: "Earlier retained decision" }], workflowHistory: [{ kind: "eligibility", at: 1, by: "private-user-id", after: { eligibility: { result: "eligible", note: "Public sources checked" }, automationState: "disabled", secret: "raw-payload" } }] };
   const linkedResearch = [{ id: "older-evidence", sourceType: "Hands-on testing", finding: "Earlier catalog observation", note: "Test scope limits", at: 1, origin: "Saved catalog evidence" }];

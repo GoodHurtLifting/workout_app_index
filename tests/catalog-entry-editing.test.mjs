@@ -6,6 +6,7 @@ import { publicCatalogRecord } from "../lib/catalog-facts.ts";
 import { adjacentFeatureResearch } from "../lib/adjacent-feature-research.ts";
 import { adjacentFeatureOptions } from "../lib/adjacent-features.ts";
 import { matchedAdjacentFeatures } from "../lib/matching.ts";
+import { cardioTrainingEnvironments } from "../lib/finder-questions.ts";
 import { catalogRecordFingerprint,catalogEntryProposalChanges } from "../lib/catalog-proposals.ts";
 import { buildCatalogEntryUpdate,catalogListingProblems,catalogMissingItems,catalogEditIsCurrent,replacePublicCatalogEntry,hasCatalogPublicSource } from "../lib/catalog-entry-editing.ts";
 
@@ -30,6 +31,12 @@ test("factual edits preserve private historical ratings and stages without requi
  const before=structuredClone(app);const form=editForm(app);form.set("description","An updated factual product description.");form.set("legit","100");form.set("originalityScore","100");form.set("coverageMode","factual");
  const updated=buildCatalogEntryUpdate(app,form);
  assert.equal(updated.description,"An updated factual product description.");assert.equal(updated.legit,44);assert.deepEqual(updated.legitAssessment,before.legitAssessment);assert.deepEqual(updated.originalityProfile,before.originalityProfile);assert.equal(updated.researchStatus,"Reviewed");assert.equal(updated.coverageMode,app.coverageMode);assert.deepEqual(app,before);
+});
+
+test("finder cardio settings survive the admin comma-separated edit and save",()=>{
+ const app={...structuredClone(apps[0]),supportedTrainingEnvironments:[...cardioTrainingEnvironments]};
+ const updated=buildCatalogEntryUpdate(app,editForm(app));
+ assert.deepEqual(updated.supportedTrainingEnvironments,[...cardioTrainingEnvironments]);
 });
 
 test("a listing needs factual identity, platform evidence and disclosure, not subjective ratings or optional features",()=>{

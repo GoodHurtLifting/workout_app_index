@@ -1,6 +1,6 @@
 # Workout App Index business plan
 
-Updated December 1, 2026. This is the current operating plan for the existing WAI website. It replaces the November 4 plan's obsolete scoring and fixed public service-package and speculative subscription language. Historical agreements and evidence remain historical records; do not silently reinterpret them.
+Updated December 8, 2026. This is the current operating plan for the existing WAI website. It replaces the November 4 plan's obsolete scoring and fixed public service-package and speculative subscription language. Historical agreements and evidence remain historical records; do not silently reinterpret them.
 
 **Financial objective:** Build toward at least $20,000 in annual external WAI revenue, with a repeatable $1,667 monthly run rate. These are targets, not verified receipts. Owner-funded and sandbox transactions do not count as external revenue; track The Lift League, Caliper Cal and other Turf King revenue separately.
 
@@ -12,9 +12,9 @@ The catalog provides practical facts and clear uncertainty. It does not present 
 
 ## Consumer product
 
-The homepage introduces WAI and rotates curated app examples, including The Lift League alongside Boostcamp, Hevy and StrongLifts. Visitors can browse the alphabetical catalog, search and filter facts, compare up to four apps, or complete the nine-question finder. Public browsing and the finder require no account.
+The homepage introduces WAI and rotates curated app examples, including The Lift League alongside Boostcamp, Hevy and StrongLifts. Visitors can browse the alphabetical catalog, search and filter facts, compare up to four apps, or complete the eight-question finder. Public browsing and the finder require no account.
 
-The questionnaire covers platform, goal, experience, preferred training guidance, equipment, a main feature priority, optional adjacent features, AI preference and budget. Adjacent features include nutrition, recovery, mindfulness, cardio, body composition and wearable integration. Health-platform syncing and a dedicated watch app are different capabilities. Unknown, conflicting, platform-specific and paid-tier information must remain visible in the evidence and cannot be promoted into verified availability.
+The questionnaire covers platform, training goals (multiple selections), experience, budget, equipment, preferred training guidance, optional features (multiple selections) and AI preference. Training goals include cardio, such as running and cycling, and Sports performance for sport-specific preparation. Training settings include outdoor activity and cardio machines alongside strength equipment and gym settings. Adjacent features include nutrition, recovery, mindfulness, body composition and wearable integration. Health-platform syncing and a dedicated watch app are different capabilities. Unknown, conflicting, platform-specific and paid-tier information must remain visible in the evidence and cannot be promoted into verified availability.
 
 Profiles explain what an app does, its training approach, decisions it removes, choices the user retains, supported platforms, price/access limits, relevant features, dated sources and commercial relationships. Training approach describes the user's relationship with the product, rather than reducing every app to an AI/manual label. The current matching contract lives in `lib/matching.ts` and is explained at `/how-we-score`.
 
@@ -32,14 +32,16 @@ Local proposals, saved private records, review decisions and public snapshots ar
 
 | Product | What is purchased | Commercial terms |
 | --- | --- | --- |
-| Optional expedited assessment | Expedited factual assessment and profile preparation, subject to eligibility, source checks and owner publication approval | $20 USD; assessment within five business days after payment, complete information and required access; full refund if ineligible or WAI cannot deliver |
+| App assessment | Factual assessment and profile preparation, subject to eligibility, source checks and owner publication approval | $20 USD; assessment within five business days after payment, complete information and required access; full refund if ineligible or WAI cannot deliver |
 | Human testing and follow-up | Agreed user journeys, private findings, reproducible issues and a bounded follow-up | Individually scoped and quoted |
 | Experience review and promotional write-up | Fuller product use, private recommendations and agreed disclosed commissioned writing | Individually scoped and quoted |
 | Product use and competitive comparison | Use over an agreed duration, comparison with named relevant leaders, private findings and a written comparison | Individually scoped and quoted; no implied demo video |
 
-Submitting an app is free. The developer first saves app details, then chooses **Submit for free**, optional **Expedite assessment — $20**, or a larger-service inquiry. Free submissions enter the normal research queue and are considered as capacity allows, without a promise of hands-on testing, publication or a response by a specific date. A saved request alone is not a completed free submission; the explicit free action records `freeSubmittedAt` on the same request. Listing payment uses embedded Stripe Checkout; higher services save an inquiry on the same request. Returning, retrying or changing the choice should not require re-entering contact details. Previously requested products remain in history, and an owner-agreed scope may combine products even though each new customer selection is singular.
+New developer-requested app assessments require a $20 payment. The developer saves app details, then purchases **App assessment — $20** or requests a separately scoped larger service. Saving details alone does not start assessment. Payment uses the existing embedded Stripe Checkout; higher services save an inquiry on the same request. Returning or retrying keeps the saved details. Previously completed free submissions retain their original capacity-based queue terms and history, without retroactive fees. New free completion is disabled. Independent editorial discovery and free factual corrections remain available. Previously requested products remain in history, and owner-agreed scopes may combine products.
 
-The $20 fee buys earlier defined work, not a favorable recommendation, finder position, traffic or revenue. Missing information or access pauses the delivery clock. Record the reason and communicate any revised schedule. If the app is ineligible or WAI cannot deliver, refund in full. Payment alone never publishes a listing.
+Protect owner time for hands-on testing and consumer write-ups that can grow site traffic. Free submissions are no longer an open-ended intake commitment.
+
+The $20 fee buys defined assessment work, not a favorable recommendation, finder position, traffic or revenue. Missing information or access pauses the delivery clock. Record the reason and communicate any revised schedule. If the app is ineligible or WAI cannot deliver, refund in full. Payment alone never publishes a listing.
 
 Internal reference amounts of $95, $225 and $350 help scope the three larger services; they are not public fixed-price offers. Larger engagements require a signed scope, a non-refundable 50% deposit before work, then a final 50% invoice on completion. Record verified Stripe invoices separately from work status. Agree exact deliverables, duration, competitors, revision/follow-up limits, cancellation beyond the deposit, WAI non-delivery remedies, confidentiality, publication and reuse rights for each engagement. Use the [scope template](docs/COMMERCIAL_SCOPE_TEMPLATE.md); do not invent blanket terms from an inquiry.
 

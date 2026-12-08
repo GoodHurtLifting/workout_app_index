@@ -80,6 +80,7 @@ footer>div:not(.brand){flex-wrap:wrap}
 .developer-offers:disabled input,.developer-offers:disabled label{cursor:not-allowed}
 .developer-offer-actions{margin-top:26px;padding-top:24px;border-top:1px solid #cbd3dc}
 .developer-funnel button{font:inherit;font-weight:750;cursor:pointer;border-radius:4px}
+.developer-goals{min-width:0;margin:0;padding:18px;border:1px solid #9cacbd;border-radius:3px}.developer-goals legend{padding:0 6px;font-weight:800}.developer-goals>p{font-size:.9rem}.developer-goals .check-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.editorial-request-form .developer-goals label{display:flex;align-items:center;gap:9px;font-weight:600}.editorial-request-form .developer-goals input{width:18px;height:18px;padding:0;flex-shrink:0;accent-color:#315f91}.developer-goals input:focus-visible{outline:3px solid #5283b6;outline-offset:3px}
 .developer-funnel .developer-button-primary{display:inline-flex;justify-content:center;align-items:center;min-height:46px;padding:13px 22px;border:1px solid #315f91;background:#315f91;color:#fff}
 .developer-funnel .developer-button-primary:hover:not(:disabled){background:#244c77}
 .developer-funnel .developer-button-secondary{display:inline-flex;justify-content:center;align-items:center;min-height:44px;padding:11px 16px;border:1px solid #315f91;background:#fff;color:#315f91}

@@ -1,6 +1,15 @@
 import { trainingRelationships, type AppRecord, type FactClaim } from "./catalog.ts";
 import { isLegacyPublicApp } from "./legacy-public-catalog.ts";
 import type { AdjacentFeatureAudit, AdjacentFeatureFinding } from "./adjacent-features.ts";
+import { getCardioResearchProposal } from "./cardio-research-proposals.ts";
+import { getCatalogAccessProposal } from "./catalog-access-proposals.ts";
+import { getSportsPerformanceProposal } from "./catalog-sports-proposals.ts";
+
+function withResearchUpdates(app:AppRecord):AppRecord {
+  const cardio=getCardioResearchProposal(app)??app;
+  const access=getCatalogAccessProposal(cardio)??cardio;
+  return getSportsPerformanceProposal(access)??access;
+}
 
 const checkedAt = "2026-11-10";
 const alphaGuide = "https://alphaprogression.com/en/blog/alpha-progression-guide";
@@ -61,12 +70,6 @@ const pricing: Partial<Record<string, PricingProposal>> = {
     url: "https://apps.apple.com/us/app/seven-7-minute-workout/id650276551",
     context: "U.S. iOS named 7 Club membership. Separate workout purchases do not establish non-recurring access to 7 Club.",
   },
-  "aldo-coach": {
-    price: "Free download on U.S. iOS. No public paid tier or subscription price listed. Normal usage limits are not established.",
-    monthlyPrice: null, oneTime: false,
-    url: "https://apps.apple.com/us/app/aldo-coach-ai-workout-plan/id6802822375",
-    context: "U.S. iOS public listing. Free download does not establish unlimited ongoing access.",
-  },
   "alpha-progression": {
     price: "Free manual plans and logging / Pro $12.99 monthly or $79.99 yearly on U.S. iOS.",
     monthlyPrice: 12.99, oneTime: false, url: alphaStore,
@@ -104,7 +107,9 @@ export function getCatalogEntryProposal(saved: AppRecord, researchDraft?: AppRec
     : undefined;
   const missingDisclosure = !saved.commercialDisclosure || saved.commercialDisclosure.status === "not-established";
   const addDisclosure = missingDisclosure && saved.id !== "lift-league" && (isLegacyPublicApp(saved.id) || saved.id === "aldo-coach");
-  if (!researchDraft && !price && !addDisclosure && !bundledTraining) return undefined;
+  if (!researchDraft && !price && !addDisclosure && !bundledTraining) {
+    const updated=withResearchUpdates(saved);return updated===saved?undefined:updated;
+  }
 
   const proposed = { ...(researchDraft ?? saved) };
   const claims: FactClaim[] = [];
@@ -172,5 +177,5 @@ export function getCatalogEntryProposal(saved: AppRecord, researchDraft?: AppRec
     for (const claim of [...savedClaims, ...claims]) existing.set(claim.field, claim);
     proposed.factClaims = [...existing.values()];
   }
-  return proposed;
+  return withResearchUpdates(proposed);
 }

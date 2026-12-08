@@ -1,3 +1,5 @@
+> Historical workflow: as of December 8, 2026, new free completions are closed (HTTP 410). App assessment requires $20 through the existing Stripe checkout. Existing free requests retain their original terms and history. Free-flow checks below describe the previous experiment; see SITE_OPERATIONS.md for current intake.
+
 # Free submission review and December 4 checkpoint
 
 Prepared December 1, 2026. Local implementation only; owner review precedes commit/push and rollout. No migration, historical reclassification, payment/refund deletion or live analytics configuration is included.

@@ -10,6 +10,7 @@ import { monthKey } from "@/lib/submission-workflow";
 import { matchesInbox, type InboxFilter } from "./inbox-presentation.ts";
 
 import type { DeveloperProduct, Engagement } from "@/lib/developer-offers";
+import { developerUserGoalsSchema } from "./developer-offers.ts";
 import { serviceInquirySchema, partnershipInquirySchema } from "@/lib/commercial-inquiries";
 
 const text = (max: number) => z.string().trim().min(1).max(max);
@@ -40,6 +41,7 @@ const requestSchema = z.discriminatedUnion("kind", [
     availability: text(300),
     pricing: text(300),
     details: z.string().trim().min(40).max(4000),
+    userGoals: developerUserGoalsSchema,
     helpWanted: z.string().trim().max(1500).optional(),
     competitors: z.string().trim().max(1000).optional(),
     differentiation: z.string().trim().max(1500).optional(),
